@@ -8,7 +8,7 @@
  * （古いキャッシュは activate 時に自動で削除されます）
  */
 
-const CACHE_NAME = "shift-calendar-app-v24";
+const CACHE_NAME = "shift-calendar-app-v25";
 
 const PRECACHE_URLS = [
   "./",

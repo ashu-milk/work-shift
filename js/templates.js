@@ -1183,7 +1183,7 @@ const CALENDAR_TEMPLATES = [
       "--footer-color": "#B4977C",
     },
     decor: [
-      { img: "img/hitsuji.png", top: "1.5%", left: "2%", size: 225, opacity: 0.98 },
+      { img: "img/hitsuji.png", top: "1.5%", left: "2%", size: 205, opacity: 1 },
       { emoji: "🌅", top: "6%", right: "9%", size: 96, opacity: 0.63 },
       { emoji: "🎍", left: "3%", bottom: "4%", size: 64, opacity: 0.7 },
       { emoji: "⛩️", right: "3%", bottom: "4%", size: 64, opacity: 0.63 },
