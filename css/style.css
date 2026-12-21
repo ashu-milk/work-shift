@@ -469,6 +469,10 @@ table.cal { width: 100%; border-collapse: separate; border-spacing: 8px; }
 
 .cal td.koukyu { background: var(--koukyu-grad); border-color: var(--koukyu-border); }
 .cal td.koukyu .daynum { color: var(--koukyu-text); }
+/* 休業日: テンプレートごとに --kyugyo-* を指定すれば上書きできる。
+   未指定のテンプレートは、どの配色にもなじむグレー系を使う */
+.cal td.kyugyo { background: var(--kyugyo-grad, linear-gradient(160deg, #E8EAEF 0%, #CDD2DC 100%)); border-color: var(--kyugyo-border, #B3BAC8); }
+.cal td.kyugyo .daynum { color: var(--kyugyo-text, #4A5160); }
 
 .tag {
   position: absolute;
@@ -483,6 +487,7 @@ table.cal { width: 100%; border-collapse: separate; border-spacing: 8px; }
 }
 .tag.teiky-tag { background: var(--teiky-tag-bg); }
 .tag.koukyu-tag { background: var(--koukyu-tag-bg); }
+.tag.kyugyo-tag { background: var(--kyugyo-tag-bg, #7C8597); }
 
 .legend {
   display: flex;
@@ -501,6 +506,7 @@ table.cal { width: 100%; border-collapse: separate; border-spacing: 8px; }
 .dot { width: 22px; height: 22px; border-radius: 50%; }
 .dot.teiky { background: var(--teiky-grad); border: 1.5px solid var(--teiky-border); }
 .dot.koukyu { background: var(--koukyu-grad); border: 1.5px solid var(--koukyu-border); }
+.dot.kyugyo { background: var(--kyugyo-grad, linear-gradient(160deg, #E8EAEF 0%, #CDD2DC 100%)); border: 1.5px solid var(--kyugyo-border, #B3BAC8); }
 
 .footer-note {
   text-align: center;

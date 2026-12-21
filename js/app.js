@@ -39,6 +39,7 @@ const defaultState = () => {
     stylistName: "やぎゅう",
     closedWeekdays: [1], // 0=日 ... 6=土。デフォルトは月曜定休
     holidayDaysText: "",
+    closureDaysText: "", // 休業日（臨時休業・連休など。範囲指定可）
     templateId: CALENDAR_TEMPLATES[0].id,
     footerNoteText: "", // 空欄ならテンプレートの初期メッセージ(footerNote)を使う
     freeText: "", // Freeテンプレート用の自由入力テキスト
@@ -226,6 +227,10 @@ function bindFormEvents() {
     state.holidayDaysText = e.target.value;
     onStateChanged();
   });
+  document.getElementById("closureInput").addEventListener("input", (e) => {
+    state.closureDaysText = e.target.value;
+    onStateChanged();
+  });
   document.getElementById("footerNoteInput").addEventListener("input", (e) => {
     state.footerNoteText = e.target.value;
     onStateChanged();
@@ -251,6 +256,7 @@ function applyStateToForm() {
   document.getElementById("salonNameInput").value = state.salonName;
   document.getElementById("stylistNameInput").value = state.stylistName;
   document.getElementById("holidayInput").value = state.holidayDaysText;
+  document.getElementById("closureInput").value = state.closureDaysText || "";
   document.getElementById("footerNoteInput").value = state.footerNoteText || "";
   // 入力中のカーソル位置が飛ばないよう、値が違うときだけ書き換える
   const freeInput = document.getElementById("freeTextInput");
@@ -271,15 +277,23 @@ function applyStateToForm() {
 }
 
 /* ---------------- カレンダー描画 ---------------- */
+// 「2,10,15」のようなカンマ区切りに加え、「29-31」「29〜31」のような範囲指定も読み取る
 function parseHolidayDays(text) {
-  return Array.from(
-    new Set(
-      text
-        .split(/[,、\s]+/)
-        .map((s) => parseInt(s, 10))
-        .filter((n) => Number.isInteger(n) && n >= 1 && n <= 31)
-    )
-  );
+  const days = new Set();
+  (text || "").split(/[,、，\s]+/).forEach((token) => {
+    if (!token) return;
+    const range = token.match(/^(\d{1,2})\s*[-~〜～ー－−–]\s*(\d{1,2})$/);
+    if (range) {
+      let from = parseInt(range[1], 10);
+      let to = parseInt(range[2], 10);
+      if (from > to) [from, to] = [to, from];
+      for (let d = Math.max(from, 1); d <= Math.min(to, 31); d++) days.add(d);
+      return;
+    }
+    const n = parseInt(token, 10);
+    if (Number.isInteger(n) && n >= 1 && n <= 31) days.add(n);
+  });
+  return Array.from(days);
 }
 
 function buildWeeks(year, month) {
@@ -456,10 +470,14 @@ function render() {
   }
 
   const holidayDays = parseHolidayDays(state.holidayDaysText);
+  const closureDays = parseHolidayDays(state.closureDaysText);
   const weeks = buildWeeks(state.year, state.month);
 
   // 6週になる月は内容がはみ出すため、コンパクト表示に切り替える
   calendarEl.classList.toggle("compact", weeks.length >= 6);
+
+  // 凡例の「休業日」は、その月に休業日があるときだけ表示する
+  const hasClosureInMonth = weeks.some((w) => w.some((d) => d && closureDays.includes(d)));
 
   const rowsHtml = weeks
     .map((week) => {
@@ -470,7 +488,11 @@ function render() {
           const classes = [];
           let tagHtml = "";
 
-          if (state.closedWeekdays.includes(colIdx)) {
+          if (closureDays.includes(day)) {
+            // 休業日は、定休日・公休日と重なっていても優先して表示する
+            classes.push("kyugyo");
+            tagHtml = `<span class="tag kyugyo-tag">休業</span>`;
+          } else if (state.closedWeekdays.includes(colIdx)) {
             classes.push("teiky");
             tagHtml = `<span class="tag teiky-tag">定休日</span>`;
           } else if (holidayDays.includes(day)) {
@@ -530,6 +552,7 @@ function render() {
       <div class="legend">
         <div class="legend-item"><span class="dot teiky"></span>定休日</div>
         <div class="legend-item"><span class="dot koukyu"></span>公休日</div>
+        ${hasClosureInMonth ? `<div class="legend-item"><span class="dot kyugyo"></span>休業日</div>` : ""}
       </div>
       <div class="footer-note">${escapeHtml(effectiveFooterNote)}</div>
     </div>
