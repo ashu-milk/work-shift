@@ -96,7 +96,10 @@ function showPage(pageId) {
     // レイアウト確定後にスケールを再計算する。Freeテンプレートの本文は、
     // 非表示のページで入力した場合は高さを測れていないので、ここで収め直す
     requestAnimationFrame(() => {
-      if (calendarEl) fitFreeText(calendarEl);
+      if (calendarEl) {
+        fitFreeText(calendarEl);
+        fitFooterNote(calendarEl);
+      }
       fitPreviewStage();
     });
   }
@@ -542,6 +545,9 @@ function render() {
 function fitFooterNote(calendarEl) {
   const footer = calendarEl.querySelector(".footer-note");
   if (!footer) return;
+  // カレンダーが非表示のページにあるときは大きさを測れない(全部0になって
+  // 最小サイズまで縮んでしまう)ので何もしない。表示された時に収め直す
+  if (!calendarEl.offsetHeight) return;
 
   const baseSize = calendarEl.classList.contains("compact") ? 30 : 34;
   let size = baseSize;
